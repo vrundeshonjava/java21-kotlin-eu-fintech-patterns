@@ -5,10 +5,13 @@ import org.junit.jupiter.api.Test;
 
 import org.junit.jupiter.api.DisplayName;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.*;
 
 class OppositeEndsTest {
 
+    /**
+     * findSortedPairSum test cases
+     */
     @Test
     @DisplayName("Returns empty array for null, empty, or single-element inputs")
     void handlesInsufficientInputs() {
@@ -47,4 +50,64 @@ class OppositeEndsTest {
         long[] underflowCandidates = {Long.MIN_VALUE, Long.MIN_VALUE + 5};
         assertArrayEquals(new int[]{}, OppositeEnds.findSortedPairSum(underflowCandidates, 10L));
     }
+
+
+    /**
+     *  isNormalizedPalindrome Test Cases
+     */
+
+    @Test
+    @DisplayName("Returns false for null & empty input")
+    void isNormalizedPalindromeEmptyAndNull() {
+        assertFalse(OppositeEnds.isNormalizedPalindrome(null));
+    }
+
+    @Test
+    @DisplayName("Symbols Only")
+    void isNormalizedPalindromeSymbolsOnly() {
+        assertTrue(OppositeEnds.isNormalizedPalindrome(""));
+        assertTrue(OppositeEnds.isNormalizedPalindrome( "--- / ---"));
+    }
+
+    @Test
+    @DisplayName("mixed case + hyphens")
+    void isNormalizedPalindromeMixedCase(){
+        assertTrue(OppositeEnds.isNormalizedPalindrome("INV-2026-6202-vni"));
+    }
+
+    @Test
+    @DisplayName("Mismatch")
+    void isNormalizedPalindromeMisMatched(){
+        assertFalse(OppositeEnds.isNormalizedPalindrome("NL91-ABAN-0417"));
+    }
+
+
+
+    @Test
+    @DisplayName("maxWaterArea: returns 0 for null or single-bar inputs")
+    void maxWaterAreaHandlesInsufficientInputs() {
+        assertEquals(0L, OppositeEnds.maxWaterArea(null));
+        assertEquals(0L, OppositeEnds.maxWaterArea(new int[]{5}));
+    }
+
+    @Test
+    @DisplayName("maxWaterArea: calculates maximum trapped water area for standard heights")
+    void maxWaterAreaCalculatesStandardSample() {
+        int[] heights = {1, 8, 6, 2, 5, 4, 8, 3, 7};
+        assertEquals(49L, OppositeEnds.maxWaterArea(heights));
+    }
+
+    @Test
+    @DisplayName("maxWaterArea: returns 0 when all bar heights are zero")
+    void maxWaterAreaHandlesZeroHeights() {
+        assertEquals(0L, OppositeEnds.maxWaterArea(new int[]{0, 0, 0}));
+    }
+
+    @Test
+    @DisplayName("maxWaterArea: avoids integer overflow when heights are Integer.MAX_VALUE")
+    void maxWaterAreaPreventsOverflowOnTallHeights() {
+        int[] tallHeights = {Integer.MAX_VALUE, Integer.MAX_VALUE};
+        assertEquals(Integer.MAX_VALUE, OppositeEnds.maxWaterArea(tallHeights));
+    }
+
 }

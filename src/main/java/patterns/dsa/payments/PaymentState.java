@@ -1,8 +1,25 @@
 package patterns.dsa.payments;
 
 import java.time.Instant;
-
-  public sealed interface PaymentState {
+/**
+ * Closed algebraic data type (ADT) modeling the immutable lifecycle states of a payment.
+ *
+ * <p><b>Pattern:</b> Java 21 {@code sealed interface} paired with immutable {@code record} variants
+ * to make illegal state combinations unrepresentable at compile time (for example, a {@link Pending}
+ * payment cannot carry a settlement batch ID, and a {@link Failed} payment always requires an error code).
+ *
+ * <p><b>Compile-Time Safety:</b> Because the permitted subtypes are closed, pattern-matching
+ * {@code switch} expressions over {@code PaymentState} are verified exhaustively by the compiler
+ * without needing a {@code default} catch-all branch.
+ *
+ * <p><b>Example:</b>
+ * <pre>{@code
+ * PaymentState state = new PaymentState.Authorized("PAY-101", "AUTH-99", Instant.now());
+ * boolean done = PaymentState.isTerminal(state);       // false
+ * String log = PaymentState.auditSummary(state);       // "Payment PAY-101 authorized [AUTH-99] at ..."
+ * }</pre>
+ */
+public sealed interface PaymentState {
 
       String paymentId();
 
@@ -50,7 +67,13 @@ import java.time.Instant;
               throw new IllegalArgumentException(fieldName + " must not be null");
           }
       }
-
+    /**
+     * Checks whether the given payment state is terminal ({@link Settled} or {@link Failed}).
+     *
+     * @param state non-null payment state
+     * @return {@code true} if no further state transitions are valid; {@code false} for active states
+     * @throws IllegalArgumentException if {@code state} is {@code null}
+     */
       static boolean isTerminal(PaymentState state) {
           requireNonNull(state, "state");
           return switch (state) {
@@ -61,6 +84,13 @@ import java.time.Instant;
           };
       }
 
+    /**
+     * Builds a human-readable audit log entry by deconstructing the concrete payment state record.
+     *
+     * @param state non-null payment state
+     * @return formatted audit summary containing state-specific metadata
+     * @throws IllegalArgumentException if {@code state} is {@code null}
+     */
       static String auditSummary(PaymentState state) {
           requireNonNull(state, "state");
           return switch (state) {
@@ -75,4 +105,4 @@ import java.time.Instant;
           };
       }
 
-  }
+}

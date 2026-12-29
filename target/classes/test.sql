@@ -29,3 +29,21 @@ SELECT first_name,last_name,birth_date FROM patients WHERE YEAR(birth_date) BETW
 --We want to display each patient's full name in a single column. Their last_name in all upper letters must appear first, then first_name in all lower case letters. Separate the last_name and first_name with a comma. Order the list by the first_name in decending order
 --EX: SMITH,jane
 select Concat (upper (last_name),",", lower(first_name) )from patients order by first_name desc
+
+--Show the difference between the largest weight and smallest weight for patients with the last name 'Maroni'
+SELECT max(weight)-Min(weight) FROM patients where last_name='Maroni'
+
+--Show all of the days of the month (1-31) and how many admission_dates occurred on that day.
+-- Sort by the day with most admissions to least admissions.
+select day(admission_date) as day_number,count(*) as number_of_admissions From admissions
+group by day_number order by number_of_admissions desc
+
+--Show all columns for patient_id 542's most recent admission_date.
+SELECT * FROM admissions WHERE patient_id = 542 GROUP BY patient_id HAVING admission_date = MAX(admission_date)
+
+--Show patient_id, attending_doctor_id, and diagnosis for admissions that match one of the two criteria:
+1. patient_id is an odd number and attending_doctor_id is either 1, 5, or 19.
+2. attending_doctor_id contains a 2 and the length of patient_id is 3 characters.
+SELECT patient_id,attending_doctor_id,diagnosis FROM admissions
+WHERE(attending_doctor_id IN (1, 5, 19) AND patient_id % 2 != 0) OR
+    (attending_doctor_id LIKE '%2%' AND len(patient_id) = 3)
